@@ -56,8 +56,8 @@ function Register() {
     }
 
     return (
-        <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10">
-            <form onSubmit={handleSubmit} className="min-w-md mx-auto">
+        <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10 shadow-lg">
+            <form onSubmit={handleSubmit} className="min-w-2xs sm:min-w-md mx-auto">
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Username</label>
                     <input 
@@ -130,7 +130,7 @@ function Register() {
                     confirmPassErr &&
                         <p className="text-red-600">{confirmPassErr}</p>
                 }
-                <button type="submit" className="mt-2 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Register</button>
+                <button type="submit" className="mt-2 w-24 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Register</button>
             </form>
         </div>
     )

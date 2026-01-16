@@ -54,8 +54,8 @@ function Login() {
     }
 
     return (
-        <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10">
-            <form onSubmit={handleSubmit} className="max-w-sm mx-auto">
+        <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10 shadow-lg">
+            <form onSubmit={handleSubmit} className="min-w-2xs sm:min-w-md mx-auto">
                 {
                     /*
                     errorMsg &&
@@ -86,7 +86,7 @@ function Login() {
                             required
                         />
                 </div>
-                <button type="submit" className="mt-2 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Login</button>
+                <button type="submit" className="mt-2 w-20 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Login</button>
             </form>
         </div>
     )
