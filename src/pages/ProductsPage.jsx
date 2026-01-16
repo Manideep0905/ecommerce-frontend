@@ -34,7 +34,7 @@ function ProductsPage() {
                         productsArr.map((product, index) => (
                             <div key={index} className="group relative">
                                 <img
-                                    src=""
+                                    src="https://placehold.co/200x300"
                                     alt="Front of men's Basic Tee in black."
                                     className="aspect-square w-full rounded-md bg-gray-200 object-cover group-hover:opacity-75 lg:aspect-auto lg:h-80"
                                 />
