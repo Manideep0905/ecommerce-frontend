@@ -1,10 +1,12 @@
 import axios from "axios";
 import { API_BASE_URL } from "../util.js";
 import { useState, useEffect } from "react";
+import { Spinner } from "../components/index.js";
 
 function ProductsPage() {
 
     const [productsArr, setProductsArr] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const fetchProducts = async() => {
         try {
@@ -18,8 +20,10 @@ function ProductsPage() {
 
     useEffect(() => {
         fetchProducts();
+        setLoading(false);
     }, []);
 
+    if (loading) return <Spinner />
 
     return (
         <div className="bg-white dark:bg-gray-700">
