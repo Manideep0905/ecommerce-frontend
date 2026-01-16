@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete App - Login, Register & Upload</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+
+      .form-section,
+      .upload-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .section-title {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 1.8rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .form-container {
+        margin-bottom: 25px;
+      }
+
+      .form-container h3 {
+        color: #555;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="password"] {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="password"]:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+      }
+
+      input[type="submit"],
+      .form-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      input[type="submit"]:hover,
+      .form-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .show {
+        display: block !important;
+      }
+
+      .tab-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 10px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 2px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+      }
+
+      .tab-btn:not(.active):hover {
+        border-color: #667eea;
+      }
+
+      /* Upload Styles */
+      .drop-zone {
+        border: 3px dashed #667eea;
+        border-radius: 15px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .drop-zone:hover {
+        border-color: #764ba2;
+        background: rgba(102, 126, 234, 0.05);
+        transform: translateY(-2px);
+      }
+
+      .drop-zone.dragover {
+        border-color: #764ba2;
+        background: rgba(102, 126, 234, 0.1);
+        transform: scale(1.02);
+      }
+
+      .upload-icon {
+        font-size: 2.5rem;
+        color: #667eea;
+        margin-bottom: 15px;
+        display: block;
+      }
+
+      .drop-text {
+        color: #666;
+        font-size: 1rem;
+        margin-bottom: 8px;
+      }
+
+      .file-types {
+        color: #999;
+        font-size: 0.85rem;
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      .upload-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 15px;
+      }
+
+      .upload-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+      }
+
+      .upload-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .file-preview {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 10px;
+        display: none;
+      }
+
+      .file-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+
+      .file-name {
+        font-weight: 600;
+        color: #333;
+        flex: 1;
+        min-width: 0;
+        word-break: break-all;
+      }
+
+      .file-size {
+        color: #666;
+        font-size: 0.9rem;
+      }
+
+      .progress-container {
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 10px;
+        overflow: hidden;
+        height: 8px;
+        margin-top: 10px;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        width: 0%;
+        transition: width 0.3s ease;
+        border-radius: 10px;
+      }
+
+      .status-message {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .success {
+        background: rgba(76, 175, 80, 0.1);
+        color: #4caf50;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+      }
+
+      .error {
+        background: rgba(244, 67, 54, 0.1);
+        color: #f44336;
+        border: 1px solid rgba(244, 67, 54, 0.3);
+      }
+
+      .loading {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ff9800;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+      }
+
+      .image-preview {
+        max-width: 100%;
+        max-height: 150px;
+        border-radius: 10px;
+        margin-top: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      #container-content {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      #container-content pre {
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .uploading {
+        animation: pulse 1.5s infinite;
+      }
+
+      .logout-btn {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: 15px;
+      }
+
+      .logout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+      }
+
+      .search-section {
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Auth Section -->
+      <div class="form-section">
+        <h2 class="section-title">🔐 Authentication</h2>
+
+        <!-- Auth tabs - only show when not logged in -->
+        <div id="auth-tabs" class="tab-buttons">
+          <div class="tab-btn active" onclick="showAuthForm('login')">
+            Login
+          </div>
+          <div class="tab-btn" onclick="showAuthForm('register')">Register</div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-container" class="form-container">
+          <form id="login-form" method="POST">
+            <input
+              type="text"
+              name="username"
+              placeholder="Username"
+              required
+            />
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              required
+            />
+            <input type="submit" value="Login" />
+          </form>
+        </div>
+
+        <!-- Registration Form -->
+        <div id="register-container" class="form-container hidden">
+          <form id="registration-form" method="POST">
+            <input
+              type="text"
+              name="username"
+              placeholder="Username"
+              required
+            />
+            <input type="email" name="email" placeholder="Email" required />`
+            <input type="text" name="first_name" placeholder="First Name" />
+            <input type="text" name="last_name" placeholder="Last Name" />
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              required
+            />
+            <input
+              type="password"
+              name="confirm_password"
+              placeholder="Confirm Password"
+              required
+            />
+            <input type="submit" value="Register" />
+          </form>
+        </div>
+
+        <!-- Logged In Section -->
+        <div id="logged-in-section" class="hidden">
+          <button class="logout-btn" onclick="logout()">Logout</button>
+
+          <!-- Search Form -->
+          <div class="search-section">
+            <h3>🔍 Search</h3>
+            <form id="search-form" method="GET">
+              <input type="text" name="q" placeholder="Search..." />
+              <input type="submit" value="Search" />
+            </form>
+          </div>
+
+          <!-- Data Container -->
+          <div id="container-content"></div>
+        </div>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="upload-section">
+        <h2 class="section-title">📁 File Upload</h2>
+
+        <div id="upload-login-message" class="status-message loading">
+          Please login first to upload files
+        </div>
+
+        <div id="upload-interface" class="hidden">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-zone-content">
+              <span class="upload-icon">📤</span>
+              <div class="drop-text">
+                Drop your file here or click to browse
+              </div>
+              <div class="file-types">
+                Supports: Images, Documents, Videos, etc.
+              </div>
+            </div>
+            <input type="file" id="fileInput" accept="*/*" />
+          </div>
+
+          <div class="file-preview" id="filePreview">
+            <div class="file-info">
+              <span class="file-name" id="fileName"></span>
+              <span class="file-size" id="fileSize"></span>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <img
+              class="image-preview"
+              id="imagePreview"
+              style="display: none"
+            />
+          </div>
+
+          <button class="upload-btn" id="uploadBtn" disabled>
+            Upload to Cloud ☁️
+          </button>
+
+          <div
+            class="status-message"
+            id="statusMessage"
+            style="display: none"
+          ></div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+      // Your existing JavaScript code
+      const contentContainer = document.getElementById("container-content");
+      const loginform = document.getElementById("login-form");
+      const baseEndpoint = "http://127.0.0.1:8000/api";
+      //let accessToken = null;
+
+      if (loginform) {
+        loginform.addEventListener("submit", handleLogin);
+      }
+
+      // Check if user is already logged in
+      window.addEventListener("DOMContentLoaded", () => {
+        const access = localStorage.getItem("access");
+        if (access) {
+          showLoggedInState();
+          getProductList();
+        }
+      });
+      async function initializeCsrf() {
+        try {
+          await fetch("http://127.0.0.1:8000/api/csrf-token/", {
+            method: "GET",
+            credentials: "include",
+          });
+          console.log("CSRF cookie set successfully");
+        } catch (error) {
+          console.error("Failed to set CSRF cookie:", error);
+        }
+      }
+      initializeCsrf();
+
+      async function handleLogin(event) {
+        event.preventDefault();
+
+        const loginEndpoint = `${baseEndpoint}/token/`;
+        let loginFormData = new FormData(loginform);
+        let loginObjectData = Object.fromEntries(loginFormData);
+        let bodydata = JSON.stringify(loginObjectData);
+        console.log(bodydata);
+
+        const options = {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: bodydata,
+        };
+
+        try {
+          const response = await fetch(loginEndpoint, options);
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          //  const data = await response.json();
+          //  accessToken = data.access;
+          // console.log(accessToken);
+          showLoggedInState();
+        } catch (error) {
+          console.error("login failed", error);
+          alert("Login failed. Please check your credentials.");
+        }
+      }
+
+      function showLoggedInState() {
+        document.getElementById("auth-tabs").classList.add("hidden");
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("register-container").classList.add("hidden");
+        document.getElementById("logged-in-section").classList.remove("hidden");
+
+        // Show upload interface
+        document.getElementById("upload-login-message").style.display = "none";
+        document.getElementById("upload-interface").classList.remove("hidden");
+      }
+
+      function logout() {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+
+        // Reset UI
+        document.getElementById("auth-tabs").classList.remove("hidden");
+        document.getElementById("login-container").classList.remove("hidden");
+        document.getElementById("logged-in-section").classList.add("hidden");
+        document.getElementById("container-content").innerHTML = "";
+
+        // Hide upload interface
+        document.getElementById("upload-login-message").style.display = "block";
+        document.getElementById("upload-interface").classList.add("hidden");
+
+        // Reset upload form
+        selectedFile = null;
+        document.getElementById("filePreview").style.display = "none";
+        document.getElementById("uploadBtn").disabled = true;
+        hideStatusMessage();
+      }
+
+      function showAuthForm(formType) {
+        const loginContainer = document.getElementById("login-container");
+        const registerContainer = document.getElementById("register-container");
+        const tabButtons = document.querySelectorAll(".tab-btn");
+
+        if (formType === "login") {
+          loginContainer.classList.remove("hidden");
+          registerContainer.classList.add("hidden");
+          tabButtons[0].classList.add("active");
+          tabButtons[1].classList.remove("active");
+        } else {
+          loginContainer.classList.add("hidden");
+          registerContainer.classList.remove("hidden");
+          tabButtons[0].classList.remove("active");
+          tabButtons[1].classList.add("active");
+        }
+      }
+
+      async function refreshToken() {
+        const csrfToken = Cookies.get("csrfToken"); // read from cookie
+        const response = await fetch("http://127.0.0.1:8000/api/refresh/", {
+          method: "POST", // Specify the method explicitly
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json", // Specify content type
+            "X-CSRFToken": csrfToken,
+          },
+        });
+        const data = await response.json(); // Parse the JSON response
+        accessToken = data.access;
+      }
+
+      function getOptions(method, body) {
+        const accessToken = Cookies.get("access");
+
+        return {
+          method: method === null ? "GET" : method,
+          headers: {
+            "Content-Type": "application/json",
+            authorization: `Bearer ${accessToken}`,
+          },
+          body: body ? body : null,
+        };
+      }
+
+      async function getProductList() {
+        const endpoint = "http://127.0.0.1:8000/room/";
+        const accessToken = Cookies.get("access");
+
+        const options = {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            authorization: `Bearer ${accessToken}`,
+          },
+        };
+
+        try {
+          const response = await fetch(endpoint, options);
+          const data = await response.json();
+          console.log(data);
+          writeToContainer(data);
+        } catch (error) {
+          console.error("Failed to fetch products:", error);
+        }
+      }
+
+      function writeToContainer(data) {
+        const contentContainer = document.getElementById("container-content");
+        if (contentContainer) {
+          contentContainer.innerHTML = `<pre>${JSON.stringify(
+            data,
+            null,
+            2
+          )}</pre>`;
+        }
+      }
+
+      // Registration form handling
+      const registrationForm = document.getElementById("registration-form");
+      if (registrationForm) {
+        registrationForm.addEventListener("submit", handleRegistration);
+      }
+
+      async function handleRegistration(event) {
+        event.preventDefault();
+
+        const registrationEndpoint = `${baseEndpoint}/register`;
+        let formData = new FormData(registrationForm);
+        let objectData = Object.fromEntries(formData);
+
+        // Check if passwords match
+        if (objectData.password !== objectData.confirm_password) {
+          alert("Passwords do not match!");
+          return;
+        }
+
+        let bodyData = JSON.stringify(objectData);
+
+        try {
+          const response = await fetch("http://127.0.0.1:8000/api/register/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: bodyData,
+          });
+          //const data = await response.json();
+          console.log(data);
+          console.log(response.status);
+          console.log(await response.text());
+
+          if (response.ok) {
+            console.log("Registration successful", data);
+          } else {
+            console.error("Registration failed", data);
+            alert("Registration failed. Please check your details.");
+          }
+        } catch (error) {
+          console.error("Registration error", error);
+          alert("Registration error occurred.");
+        }
+      }
+
+      // Search form handling
+      const searchForm = document.getElementById("search-form");
+      if (searchForm) {
+        searchForm.addEventListener("submit", handleSearch);
+      }
+
+      async function handleSearch(event) {
+        event.preventDefault();
+        const formData = new FormData(searchForm);
+        const query = formData.get("q");
+        console.log("Search query:", query);
+        // Add your search logic here
+      }
+
+      // File Upload Code
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("fileInput");
+      const filePreview = document.getElementById("filePreview");
+      const fileName = document.getElementById("fileName");
+      const fileSize = document.getElementById("fileSize");
+      const imagePreview = document.getElementById("imagePreview");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const progressBar = document.getElementById("progressBar");
+      const statusMessage = document.getElementById("statusMessage");
+
+      let selectedFile = null;
+
+      // Only initialize upload functionality if elements exist
+      if (dropZone && fileInput) {
+        // Click to select file
+        dropZone.addEventListener("click", () => {
+          fileInput.click();
+        });
+
+        // Drag and drop functionality
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("dragover");
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            handleFileSelect(files[0]);
+          }
+        });
+
+        // File input change
+        fileInput.addEventListener("change", (e) => {
+          if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+          }
+        });
+
+        // Upload button click
+        uploadBtn.addEventListener("click", () => {
+          if (selectedFile) {
+            uploadFile(selectedFile);
+          }
+        });
+      }
+
+      function handleFileSelect(file) {
+        selectedFile = file;
+
+        // Show file info
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        filePreview.style.display = "block";
+        uploadBtn.disabled = false;
+
+        // Show image preview if it's an image
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            imagePreview.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        } else {
+          imagePreview.style.display = "none";
+        }
+
+        hideStatusMessage();
+      }
+
+      async function uploadFile(file) {
+        const accessToken = Cookies.get("access");
+        try {
+          uploadBtn.disabled = true;
+          uploadBtn.classList.add("uploading");
+          showStatusMessage("Preparing upload...", "loading");
+
+          // Reset progress
+          progressBar.style.width = "0%";
+
+          // Get file extension
+          const fileExtension = file.name.split(".").pop() || "bin";
+
+          // Generate unique filename
+          const timestamp = Date.now();
+          const uniqueFileName = `${timestamp}_${file.name.replace(
+            /[^a-zA-Z0-9.-]/g,
+            "_"
+          )}`;
+
+          showStatusMessage("Getting upload URL...", "loading");
+          progressBar.style.width = "25%";
+
+          // 1. Get presigned URL from your DRF API
+          const presignedResponse = await fetch(
+            `http://127.0.0.1:8000/api/profile/avatar?file_name=${encodeURIComponent(
+              uniqueFileName
+            )}&file_type=${encodeURIComponent(file.type)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          if (!presignedResponse.ok) {
+            throw new Error(
+              `Failed to get upload URL: ${presignedResponse.status}`
+            );
+          }
+
+          const { upload_url, file_url, bucket, key } =
+            await presignedResponse.json();
+          console.log("Upload URL received:", upload_url);
+
+          showStatusMessage("Uploading file...", "loading");
+          progressBar.style.width = "50%";
+
+          // 2. Upload file directly to S3
+          const uploadResponse = await fetch(upload_url, {
+            method: "PUT",
+            body: file,
+          });
+
+          if (!uploadResponse.ok) {
+            throw new Error(`Upload failed: ${uploadResponse.status}`);
+          }
+          const posturlback = await fetch(
+            "http://127.0.0.1:8000/api/profile/avatar/",
+            {
+              method: "PUT",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                profile_avatar: file_url,
+                bucket: bucket,
+                key: key,
+              }),
+            }
+          );
+
+          progressBar.style.width = "100%";
+          showStatusMessage(`✅ File uploaded successfully!`, "success");
+          console.log("File uploaded successfully to:", file_url);
+        } catch (error) {
+          console.error("Upload error:", error);
+          showStatusMessage(`❌ Upload failed: ${error.message}`, "error");
+          progressBar.style.width = "0%";
+        } finally {
+          uploadBtn.disabled = false;
+          uploadBtn.classList.remove("uploading");
+        }
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes === 0) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+      }
+
+      function showStatusMessage(message, type) {
+        statusMessage.textContent = message;
+        statusMessage.className = `status-message ${type}`;
+        statusMessage.style.display = "block";
+      }
+
+      function hideStatusMessage() {
+        statusMessage.style.display = "none";
+      }
+    </script>
+  </body>
+</html>
