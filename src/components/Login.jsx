@@ -6,22 +6,26 @@ function Login() {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [errorMsg, setErrorMsg] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         const loginUrl = `${API_BASE_URL}/api/login`;
 
-        const credentials = {
+        const loginInfo = {
             username: username,
             password: password
         }
 
+        // axios logic, alternative to fetch()
+        //
         // try {
         //     const response = await axios.post(loginUrl, credentials, {
         //         headers: {
         //             'Content-Type': 'application/json'
-        //         }
+        //         },
+        //         credentials: "include"
         //     });
 
         //     console.log(response.data);
@@ -36,20 +40,30 @@ function Login() {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(credentials)
+                credentials: "include",
+                body: JSON.stringify(loginInfo)
             });
 
             const data = await response.json();
             console.log(data);
         }
         catch (error) {
-            console.error(error);
+            setErrorMsg(error);
+            console.log(error);
         }
     }
 
     return (
-        <div className="bg-gray-200 p-10">
+        <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10">
             <form onSubmit={handleSubmit} className="max-w-sm mx-auto">
+                {
+                    /*
+                    errorMsg &&
+                        <div>
+                            <p className="text-red-500">{errorMsg}</p>
+                        </div>
+                    */
+                }
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Username</label>
                         <input 
@@ -72,7 +86,7 @@ function Login() {
                             required
                         />
                 </div>
-                <button type="submit" className="mt-2 border p-2 hover:bg-black hover:text-white duration-200 cursor-pointer">Login</button>
+                <button type="submit" className="mt-2 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Login</button>
             </form>
         </div>
     )

@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
-import { HomePage, LoginPage, ProductsPage } from "./pages/index.js";
+import { HomePage, LoginPage, ProductsPage, RegisterPage } from "./pages/index.js";
 import { AuthLayout, MainLayout } from './layout/index.js'
 
 const router = createBrowserRouter(
@@ -17,6 +17,7 @@ const router = createBrowserRouter(
             {/* Routes without header + footer */}
             <Route element={<AuthLayout />}>
                 <Route path='/login' element={<LoginPage />} />
+                <Route path='/register' element={<RegisterPage />} />
             </Route>
         </>
     )

@@ -2,9 +2,7 @@ import { Login } from "../components/index.js";
 
 function LoginPage() {
     return (
-        <div>
-            <Login />
-        </div>
+        <Login />
     )
 }
 

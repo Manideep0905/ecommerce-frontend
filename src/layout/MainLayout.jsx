@@ -3,7 +3,7 @@ import { Header, Footer } from "../components/index.js";
 
 function MainLayout() {
     return (
-        <div className="bg-black text-white min-h-screen flex flex-col">
+        <div className="dark:bg-black min-h-screen flex flex-col">
             <Header />
 
             <main className="flex-1">
