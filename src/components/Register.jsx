@@ -3,30 +3,28 @@ import { API_BASE_URL } from "../util.js";
 
 function Register() {
 
-    const [username, setUsername] = useState("");
-    const [firstname, setFirstname] = useState("");
-    const [lastname, setLastname] = useState("");
-    const [emailAddress, setEmailAddress] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPass, setConfirmPass] = useState("");
+    const [form, setForm] = useState({
+        username: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        password: "",
+        confirm_password: ""
+    });
 
-    const [usernameErr, setUserNameErr] = useState("");
-    const [passwordErr, setPasswordErr] = useState("");
-    const [confirmPassErr, setConfirmPassErr] = useState("");
+    const [errors, setErrors] = useState({});
+    const [successMsg, setSuccessMsg] = useState("");
+
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setErrors({});
+        setSuccessMsg("");
 
         const registerUrl = `${API_BASE_URL}/api/register`;
-
-        const registerInfo = {
-            username: username,
-            first_name: firstname,
-            last_name: lastname,
-            email: emailAddress,
-            password: password,
-            confirm_password: confirmPass
-        }
 
         try {
             const response = await fetch(registerUrl, {
@@ -35,101 +33,101 @@ function Register() {
                     "Content-Type": "application/json",
                 },
                 credentials: "include",
-                body: JSON.stringify(registerInfo)
+                body: JSON.stringify(form)
             });
 
             const data = await response.json();
-            console.log(data);
+
+            if (!response.ok) {
+                setErrors(data);
+                return;
+            }
+
+            setSuccessMsg("Registration successful");
+            console.log(data.user);
+
         }
         catch (error) {
-            if (error.username) {
-                setUserNameErr(error.username[0]);
-            }
-            if (error.password) {
-                setPasswordErr(error.password[0]);
-            }
-            if (error.confirm_password) {
-                setConfirmPassErr(error.confirm_password[0]);
-            }
-            console.log(error);
+            setErrors({ general: "Network error!" });
         }
     }
 
     return (
         <div className="bg-gray-200 dark:bg-gray-800 dark:text-white p-10 shadow-lg">
             <form onSubmit={handleSubmit} className="min-w-2xs sm:min-w-md mx-auto">
+
+                { errors.general && <p className="text-red-500">{errors.general}</p> }
+                { successMsg && <p className="text-green-500">{successMsg}</p> }
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Username</label>
                     <input 
+                        name="username"
                         type="text" 
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className="p-2 border"
+                        onChange={handleChange}
+                        className="p-2 border bg-transparent"
                         placeholder="Enter your username"
                     />
                 </div>
-                {
-                    usernameErr &&
-                        <p className="text-red-600">{usernameErr}</p>
-                }
+                { errors.username && <p className="text-red-500">{errors.username[0]}</p> }
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">First name</label>
                     <input 
+                        name="first_name"
                         type="text" 
-                        value={firstname}
-                        onChange={(e) => setFirstname(e.target.value)}
+                        onChange={handleChange}
                         className="p-2 border"
                         placeholder="Enter your First name"
                     />
                 </div>
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Last name</label>
                     <input 
+                        name="last_name"
                         type="text" 
-                        value={lastname}
-                        onChange={(e) => setLastname(e.target.value)}
+                        onChange={handleChange}
                         className="p-2 border"
                         placeholder="Enter your Last name"
                     />
                 </div>
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Email address</label>
                     <input 
+                        name="email"
                         type="text" 
-                        value={emailAddress}
-                        onChange={(e) => setEmailAddress(e.target.value)}
+                        onChange={handleChange}
                         className="p-2 border"
                         placeholder="Enter your email address"
                     />
                 </div>
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Password</label>
                     <input 
+                        name="password"
                         type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={handleChange}
                         className="p-2 border" 
                         placeholder="Enter your password" 
                     />
                 </div>
-                {
-                    passwordErr &&
-                        <p className="text-red-600">{passwordErr}</p>
-                }
+                { errors.password && <p className="text-red-600">{errors.password[0]}</p> }
+
                 <div className="mb-5 flex flex-col">
                     <label className="block mb-2.5 text-sm font-medium">Confirm password</label>
                     <input 
+                        name="confirm_password"
                         type="password"
-                        value={confirmPass}
-                        onChange={(e) => setConfirmPass(e.target.value)}
+                        onChange={handleChange}
                         className="p-2 border" 
                         placeholder="Confirm your password" 
                     />
                 </div>
-                {
-                    confirmPassErr &&
-                        <p className="text-red-600">{confirmPassErr}</p>
-                }
+                { errors.confirm_password && <p className="text-red-600">{errors.confirm_password[0]}</p> }
+
                 <button type="submit" className="mt-2 w-24 border p-2 hover:bg-black dark:hover:bg-gray-200 dark:hover:text-black hover:text-white duration-200 cursor-pointer">Register</button>
             </form>
         </div>
